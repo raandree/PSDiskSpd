@@ -1,0 +1,90 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Configuration>
+  <ViewDefinitions>
+
+    <View>
+      <Name>PSDiskSpd.BenchmarkResult</Name>
+      <ViewSelectedBy>
+        <TypeName>PSDiskSpd.BenchmarkResult</TypeName>
+      </ViewSelectedBy>
+      <TableControl>
+        <AutoSize />
+        <TableHeaders>
+          <TableColumnHeader><Label>ComputerName</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Profile</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Op</Label><Width>6</Width></TableColumnHeader>
+          <TableColumnHeader><Label>MB/s</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>IOPS</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>AvgLat(ms)</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>P95(ms)</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>P99(ms)</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>CPU%</Label><Alignment>Right</Alignment></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <TableColumnItems>
+              <TableColumnItem><PropertyName>ComputerName</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Profile</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Operation</PropertyName></TableColumnItem>
+              <TableColumnItem><ScriptBlock>'{0,10:N2}' -f $_.MBps</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>'{0,10:N0}' -f $_.IOPS</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>if ($null -ne $_.AvgLatencyMs) { '{0,10:N3}' -f $_.AvgLatencyMs } else { '' }</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>
+                $p = if ($_.Operation -eq 'Write') { $_.WriteLatencyP95Ms } else { $_.ReadLatencyP95Ms }
+                if ($null -ne $p) { '{0,8:N3}' -f $p } else { '' }
+              </ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>
+                $p = if ($_.Operation -eq 'Write') { $_.WriteLatencyP99Ms } else { $_.ReadLatencyP99Ms }
+                if ($null -ne $p) { '{0,8:N3}' -f $p } else { '' }
+              </ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>if ($null -ne $_.CpuUsagePercent) { '{0,6:N1}' -f $_.CpuUsagePercent } else { '' }</ScriptBlock></TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+
+    <View>
+      <Name>PSDiskSpd.BenchmarkSummary</Name>
+      <ViewSelectedBy>
+        <TypeName>PSDiskSpd.BenchmarkSummary</TypeName>
+      </ViewSelectedBy>
+      <TableControl>
+        <AutoSize />
+        <TableHeaders>
+          <TableColumnHeader><Label>Profile</Label></TableColumnHeader>
+          <TableColumnHeader><Label>Op</Label><Width>6</Width></TableColumnHeader>
+          <TableColumnHeader><Label>N</Label><Width>3</Width><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>MinMB/s</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>AvgMB/s</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>MaxMB/s</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>MinIOPS</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>AvgIOPS</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>MaxIOPS</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>AvgLat(ms)</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>P95(ms)</Label><Alignment>Right</Alignment></TableColumnHeader>
+          <TableColumnHeader><Label>P99(ms)</Label><Alignment>Right</Alignment></TableColumnHeader>
+        </TableHeaders>
+        <TableRowEntries>
+          <TableRowEntry>
+            <TableColumnItems>
+              <TableColumnItem><PropertyName>Profile</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Operation</PropertyName></TableColumnItem>
+              <TableColumnItem><PropertyName>Machines</PropertyName></TableColumnItem>
+              <TableColumnItem><ScriptBlock>'{0,10:N2}' -f $_.MinMBps</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>'{0,10:N2}' -f $_.AvgMBps</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>'{0,10:N2}' -f $_.MaxMBps</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>'{0,10:N0}' -f $_.MinIOPS</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>'{0,10:N0}' -f $_.AvgIOPS</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>'{0,10:N0}' -f $_.MaxIOPS</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>if ($null -ne $_.AvgLatencyMs) { '{0,10:N3}' -f $_.AvgLatencyMs } else { '' }</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>if ($null -ne $_.MaxP95Ms) { '{0,8:N3}' -f $_.MaxP95Ms } else { '' }</ScriptBlock></TableColumnItem>
+              <TableColumnItem><ScriptBlock>if ($null -ne $_.MaxP99Ms) { '{0,8:N3}' -f $_.MaxP99Ms } else { '' }</ScriptBlock></TableColumnItem>
+            </TableColumnItems>
+          </TableRowEntry>
+        </TableRowEntries>
+      </TableControl>
+    </View>
+
+  </ViewDefinitions>
+</Configuration>

@@ -1,0 +1,45 @@
+TOPIC
+    about_PSDiskSpd
+
+SHORT DESCRIPTION
+    Wrapper around Microsoft DiskSpd reproducing CrystalDiskMark profiles across
+    local and remote machines.
+
+LONG DESCRIPTION
+    PSDiskSpd runs the four standard CrystalDiskMark profiles
+    (SEQ1M Q8T1, SEQ1M Q1T1, RND4K Q32T1, RND4K Q1T1) against the local machine
+    or one or more remote computers in parallel via PowerShell Remoting. The
+    DiskSpd binary is auto-downloaded from the official Microsoft release on
+    GitHub and cached under $env:LOCALAPPDATA\DiskSpdBench.
+
+    The module exposes five public commands:
+
+      Invoke-DiskBenchmark        Runs the benchmark matrix locally or remotely.
+      Get-DiskSpdBinary           Resolves or downloads diskspd.exe.
+      Get-DiskSpdProfile          Returns the built-in profile definitions.
+      Measure-DiskBenchmark       Aggregates results into a summary.
+      Export-DiskBenchmarkReport  Writes CSV plus optional HTML report.
+
+EXAMPLES
+    PS C:\> Invoke-DiskBenchmark -Drive D
+
+    PS C:\> Invoke-DiskBenchmark -ComputerName vm01,vm02 -TestPath C:\Temp\t.dat
+
+    PS C:\> Invoke-DiskBenchmark -Drive D |
+                Export-DiskBenchmarkReport -OutputFolder C:\Reports -Html
+
+NOTE:
+    DiskSpd's unbuffered I/O flag (-Sh) requires an elevated session on the
+    target machine. Remote runs require WinRM enabled on the target and a
+    credential with administrative rights.
+
+TROUBLESHOOTING NOTE:
+    Issues and new releases are tracked on the GitHub repository.
+
+SEE ALSO
+    - https://github.com/microsoft/diskspd
+    - https://crystalmark.info/en/software/crystaldiskmark/
+
+KEYWORDS
+    DiskSpd, Benchmark, Storage, Performance, IOPS, CrystalDiskMark
+
