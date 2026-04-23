@@ -78,9 +78,12 @@
     }
 
     $testDir = Split-Path -Path $TestPath -Parent
+    # Track whether we created the directory so we can clean it up afterwards.
+    $createdTestDir = $false
     if ($testDir -and -not (Test-Path -LiteralPath $testDir))
     {
         New-Item -Path $testDir -ItemType Directory -Force | Out-Null
+        $createdTestDir = $true
     }
 
     $results = New-Object System.Collections.Generic.List[object]
@@ -144,6 +147,16 @@
         if (Test-Path -LiteralPath $TestPath)
         {
             Remove-Item -LiteralPath $TestPath -Force -ErrorAction SilentlyContinue
+        }
+
+        # Remove the test directory only if we created it and it is empty,
+        # so we never delete a pre-existing user folder or its contents.
+        if ($createdTestDir -and $testDir -and (Test-Path -LiteralPath $testDir))
+        {
+            if (-not (Get-ChildItem -LiteralPath $testDir -Force -ErrorAction SilentlyContinue))
+            {
+                Remove-Item -LiteralPath $testDir -Force -ErrorAction SilentlyContinue
+            }
         }
     }
 
