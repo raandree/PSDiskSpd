@@ -24,4 +24,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Invoke-DiskBenchmark` now returns results when invoked remotely; DiskSpd
   stderr warnings no longer abort the run under callers with
   `$ErrorActionPreference = 'Stop'`.
-
