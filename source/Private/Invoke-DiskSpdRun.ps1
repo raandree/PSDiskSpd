@@ -71,6 +71,16 @@
         [string]$ConverterSource
     )
 
+    # Decouple from the caller's ErrorActionPreference. When invoked from a
+    # remote scriptblock that sets $ErrorActionPreference='Stop', the
+    # '2>&1 | Out-String' merges below turn DiskSpd's first stderr line
+    # (e.g. 'WARNING: single-threaded test, -si ignored') into a terminating
+    # NativeCommandError and kill the run before any XML is captured. Force
+    # 'Continue' locally so stderr is merged as text, matching the behaviour
+    # of the local in-process path. ConvertFrom-DiskSpdXml still surfaces
+    # genuine failures via 'throw'.
+    $ErrorActionPreference = 'Continue'
+
     # Re-hydrate the XML converter in remote runspaces where it isn't available.
     if ($ConverterSource -and -not (Get-Command -Name ConvertFrom-DiskSpdXml -ErrorAction SilentlyContinue))
     {

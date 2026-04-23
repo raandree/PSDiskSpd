@@ -19,3 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pre-flight drive validation (existence and free-space check) before any run.
 - Custom format view (`PSDiskSpd.format.ps1xml`) for the two result types.
 
+### Fixed
+
+- `Invoke-DiskBenchmark` now returns results when invoked remotely; DiskSpd
+  stderr warnings no longer abort the run under callers with
+  `$ErrorActionPreference = 'Stop'`.
+
