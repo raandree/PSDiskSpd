@@ -52,6 +52,16 @@
         When specified, performs a single sequential 1 MiB write fill pass over the
         test file before the measured passes. Recommended for steady-state SSD testing.
 
+    .PARAMETER StrictCache
+        Enables an advisory pre-flight check that warns when the planned working set
+        (TestSizeGB x target count) is smaller than -HostRamGB, which is the regime
+        where host-side caching most commonly inflates guest benchmark results.
+        Advisory only: does not change defaults or the benchmark itself.
+
+    .PARAMETER HostRamGB
+        Total physical RAM (in GiB) of the hypervisor host backing the target(s).
+        Used only by -StrictCache to decide whether to emit a cache-sanity warning.
+
     .EXAMPLE
         PS> Invoke-DiskBenchmark -Drive D
 
@@ -67,6 +77,36 @@
 
     .OUTPUTS
         PSDiskSpd.BenchmarkResult
+
+    .NOTES
+        Limitations - Virtualised Guests
+
+        Invoke-DiskBenchmark hardcodes diskspd's -Sh flag
+        (FILE_FLAG_NO_BUFFERING | FILE_FLAG_WRITE_THROUGH). This disables only the
+        guest Windows cache manager. It does NOT bypass caching layers below the
+        guest kernel:
+
+        - Hyper-V: the host opens the backing .vhdx through the host NTFS cache
+          manager; reads that fit in host RAM are served from host page cache.
+        - Proxmox / KVM: QEMU cache=writeback (default on many Proxmox storage
+          types) caches reads in host RAM. cache=none or cache=directsync are the
+          only modes that bypass the host page cache.
+        - Ceph RBD: an additional rbd_cache lives inside the QEMU process,
+          independent of the Linux page cache, and is enabled by default on many
+          installs. Ceph OSDs also maintain BlueStore onode/buffer caches.
+        - Large test files inflate dynamic VHDX / qcow2 / thin-provisioned / RBD
+          images. Reclaim with Optimize-Volume -ReTrim + Optimize-VHD -Mode Full
+          on Hyper-V, or fstrim -av (with discard=on) on Proxmox.
+
+        Symptoms of hidden caching: guest sequential read > host measured
+        throughput; guest read more than ~2-3x guest write on SSD/NVMe-backed
+        storage; aggregate throughput across concurrent VMs exceeding the host's
+        own measured ceiling.
+
+        See the "Limitations - Virtualised Guests" section of the module README
+        for the full list of cache layers, Proxmox/Ceph tuning recommendations,
+        reclamation steps, and sanity-check guidance. The -StrictCache / -HostRamGB
+        parameters provide an optional pre-flight warning for likely-cached runs.
     #>
     [CmdletBinding()]
     [OutputType('PSDiskSpd.BenchmarkResult')]
@@ -108,8 +148,36 @@
         [int]$CooldownSeconds = 0,
 
         [Parameter()]
-        [switch]$Precondition
+        [switch]$Precondition,
+
+        [Parameter()]
+        [switch]$StrictCache,
+
+        [Parameter()]
+        [ValidateRange(1, 32768)]
+        [int]$HostRamGB
     )
+
+    # --- Advisory cache-sanity pre-flight (opt-in) --------------------------
+    if ($StrictCache)
+    {
+        if (-not $PSBoundParameters.ContainsKey('HostRamGB'))
+        {
+            Write-Warning '-StrictCache was specified without -HostRamGB; skipping cache-sanity check.'
+        }
+        else
+        {
+            $targetCount = if ($ComputerName) { $ComputerName.Count } else { 1 }
+            $workingSetGB = $TestSizeGB * $targetCount
+            if ($workingSetGB -lt $HostRamGB)
+            {
+                Write-Warning ("Planned working set ({0} GiB = TestSizeGB {1} x {2} target(s)) is smaller than HostRamGB ({3} GiB). " +
+                    "Results are likely to be distorted by host-side caching (Hyper-V host cache, QEMU cache=writeback, rbd_cache, etc.). " +
+                    'See the "Limitations - Virtualised Guests" section of the PSDiskSpd README.' -f `
+                    $workingSetGB, $TestSizeGB, $targetCount, $HostRamGB)
+            }
+        }
+    }
 
     # --- Resolve TestPath ---------------------------------------------------
     # Use a per-drive subfolder rather than the drive root so the test file can
