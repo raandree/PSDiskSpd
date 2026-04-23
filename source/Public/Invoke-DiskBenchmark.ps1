@@ -112,16 +112,19 @@
     )
 
     # --- Resolve TestPath ---------------------------------------------------
+    # Use a per-drive subfolder rather than the drive root so the test file can
+    # be created without administrative privileges (writing to the root of a
+    # system drive like C:\ requires elevation on a default Windows install).
     if (-not $TestPath)
     {
         if ($Drive)
         {
             $driveLetter = $Drive.TrimEnd(':').ToUpper()
-            $TestPath = "${driveLetter}:\diskspd-test.dat"
+            $TestPath = "${driveLetter}:\PSDiskSpd\diskspd-test.dat"
         }
         else
         {
-            $TestPath = 'C:\Temp\diskspd-test.dat'
+            $TestPath = 'C:\PSDiskSpd\diskspd-test.dat'
         }
     }
     Write-Verbose "Test file path: $TestPath"

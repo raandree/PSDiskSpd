@@ -79,13 +79,22 @@
         {
             throw "DiskSpd produced no <Results> XML block. Output:`n$text"
         }
+        # Capture any preamble text emitted before the <Results> block; this is
+        # where DiskSpd writes warnings and the underlying OS error description
+        # (e.g. 'Could not create the file (error code: 5)').
+        $script:__DiskSpdPreamble = $text.Substring(0, $m.Index).Trim()
         [xml]$m.Value
     }
 
     $timespan = $doc.Results.TimeSpan
     if ($timespan.Error)
     {
-        throw "DiskSpd reported an error for profile '$ProfileName' ($Operation): $($timespan.Error)"
+        $detail = $timespan.Error
+        if ($script:__DiskSpdPreamble)
+        {
+            $detail = "$detail`nDiskSpd output:`n$script:__DiskSpdPreamble"
+        }
+        throw "DiskSpd reported an error for profile '$ProfileName' ($Operation): $detail"
     }
 
     # --- Aggregate per-thread/per-target counts ---------------------------
